@@ -15,10 +15,7 @@ from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
 )
 
-from bluetti_bt_lib import build_device
-from bluetti_bt_lib.base_devices import BluettiDevice
-from bluetti_bt_lib.bluetooth import DeviceWriter
-from bluetti_bt_lib.fields import DeviceField
+from bluetti_bt_lib import build_device, BluettiDevice, DeviceWriter, DeviceField
 
 from .types import FullDeviceConfig
 from . import device_info as dev_info, get_unique_id
@@ -39,6 +36,7 @@ async def async_setup_entry(
     lock = hass.data[DOMAIN][entry.entry_id][DATA_LOCK]
 
     if config is None or not isinstance(coordinator, PollingCoordinator):
+        _LOGGER.error("No coordinator found")
         return None
 
     # Generate device info
@@ -158,7 +156,7 @@ class BluettiSwitch(CoordinatorEntity, SwitchEntity):
             return
 
         self._set_available()
-        self._attr_is_on = self.coordinator.data[self._response_key] is True
+        self._attr_is_on = response_data is True
         self.async_write_ha_state()
 
     async def async_turn_on(self, **kwargs):
