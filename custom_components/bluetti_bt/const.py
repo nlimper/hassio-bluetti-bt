@@ -16,3 +16,9 @@ DATA_LOCK = "lock"
 # for at least one and a half poll intervals, because a keep-alive shorter
 # than the gap between reads releases every time and reuses nothing.
 KEEP_ALIVE_SECONDS = 60
+
+# Wait longer after failed reads in a row: after the first failure the normal
+# poll interval, then these (seconds). Each new connection costs the unit a key
+# exchange; a unit that stops answering gets a break instead of a reconnect
+# every poll. Back to the poll interval after the first successful read.
+BACKOFF_SECONDS = (60, 120, 300)

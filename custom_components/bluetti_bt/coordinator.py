@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from bluetti_bt_lib import build_device, DeviceReader, DeviceReaderConfig
 
-from .const import KEEP_ALIVE_SECONDS
+from .const import BACKOFF_SECONDS, KEEP_ALIVE_SECONDS
 from .utils import mac_loggable
 from .types import FullDeviceConfig
 
@@ -35,6 +35,7 @@ class PollingCoordinator(DataUpdateCoordinator):
 
         self.config = config
         self.reader = None
+        self.failures = 0
 
         # Create client
         self.logger.info("Creating client for %s", config.name)
@@ -88,4 +89,24 @@ class PollingCoordinator(DataUpdateCoordinator):
             self.last_update_success = False
             return None
 
-        return await self.reader.read()
+        data = await self.reader.read()
+        self._back_off(data is None)
+        return data
+
+    def _back_off(self, failed: bool):
+        """Stretch the poll interval after failed reads in a row, reset it after a good one."""
+        self.failures = self.failures + 1 if failed else 0
+        seconds = self.config.polling_interval
+        if self.failures >= 2:
+            seconds = max(
+                seconds, BACKOFF_SECONDS[min(self.failures - 2, len(BACKOFF_SECONDS) - 1)]
+            )
+        interval = timedelta(seconds=seconds)
+        if interval != self.update_interval:
+            if failed:
+                self.logger.info(
+                    "%d failed reads in a row, next read in %d s", self.failures, seconds
+                )
+            else:
+                self.logger.info("Read succeeded, back to every %d s", seconds)
+            self.update_interval = interval
