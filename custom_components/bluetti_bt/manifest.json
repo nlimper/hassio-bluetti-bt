@@ -37,5 +37,5 @@
     "requirements": [
         "bluetti-bt-lib @ git+https://github.com/nlimper/bluetti-bt-lib.git@afcb487506cae1fe9df80710995915618229722a"
     ],
-    "version": "0.3.6"
+    "version": "0.3.7"
 }

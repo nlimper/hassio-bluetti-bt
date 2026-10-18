@@ -36,6 +36,7 @@ class PollingCoordinator(DataUpdateCoordinator):
         self.config = config
         self.reader = None
         self.failures = 0
+        self.absent = False
 
         # Create client
         self.logger.info("Creating client for %s", config.name)
@@ -70,23 +71,29 @@ class PollingCoordinator(DataUpdateCoordinator):
         so entities can quickly look up their data.
         """
 
-        # Check if device is connected
+        # Check if device is connected. Returns None like a failed read (the entities count those
+        # and go unavailable); setting last_update_success here made the base class log
+        # "recovered" on every poll. Logged once when the device goes away and once when it is back.
         if (
             bluetooth.async_address_present(
                 self.hass, self.config.address, connectable=True
             )
             is False
         ):
-            self.logger.warning("Device not connected")
-            self.last_update_success = False
+            if not self.absent:
+                self.logger.warning("Device not connected (no scanner sees it)")
+                self.absent = True
             return None
+
+        if self.absent:
+            self.logger.info("Device seen again")
+            self.absent = False
 
         if self.reader is None:
             self.logger.error(
                 "Reader not initialized - device type may be unsupported: %s",
                 self.config.name,
             )
-            self.last_update_success = False
             return None
 
         data = await self.reader.read()
