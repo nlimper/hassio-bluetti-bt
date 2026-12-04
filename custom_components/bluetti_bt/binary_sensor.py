@@ -13,7 +13,7 @@ from homeassistant.helpers.update_coordinator import (
 from bluetti_bt_lib import build_device
 
 from .types import FullDeviceConfig
-from . import device_info as dev_info, get_unique_id
+from . import device_info as dev_info, device_name, get_unique_id
 from .const import DATA_COORDINATOR, DOMAIN
 from .coordinator import PollingCoordinator
 from .utils import mac_loggable, unique_id_logable
@@ -74,7 +74,7 @@ class BluettiBinarySensor(CoordinatorEntity, BinarySensorEntity):
         self.coordinator = coordinator
         self._logger = logger
 
-        e_name = f"{device_info.get('name')} {response_key}"
+        e_name = f"{device_name(device_info)} {response_key}"
         self._address = address
         self._response_key = response_key
         self._unavailable_counter = 5

@@ -19,7 +19,7 @@ from bluetti_bt_lib.fields import EnumField
 # sensors keep their uppercase names so existing automations keep working.
 TRANSLATED_ENUM_SENSORS = [FieldName.BATTERY_CHARGING_STATUS]
 
-from . import device_info as dev_info, get_unique_id, FullDeviceConfig
+from . import device_info as dev_info, device_name, get_unique_id, FullDeviceConfig
 from .const import DATA_COORDINATOR, DOMAIN, MANUFACTURER
 from .coordinator import PollingCoordinator
 from .utils import mac_loggable, unique_id_logable
@@ -116,7 +116,7 @@ async def async_setup_entry(
         category = get_category(field_name)
 
         for num in range(1, bluetti_device.max_packs + 1):
-            main_name = dev_info(entry).get("name")
+            main_name = entry.title
             device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{config.address}_pack_{num}")},
                 name=f"{main_name} Battery Pack {num}",
@@ -200,10 +200,10 @@ class BluettiSensor(CoordinatorEntity, SensorEntity):
         self._logger = logger
 
         self._attr_has_entity_name = True
-        e_name = f"{device_info.get('name')} {response_key}"
+        e_name = f"{device_name(device_info)} {response_key}"
 
         if cell_num is not None:
-            e_name = f"{device_info.get('name')} {response_key} {cell_num}"
+            e_name = f"{device_name(device_info)} {response_key} {cell_num}"
 
         self._address = address
         self._response_key = (

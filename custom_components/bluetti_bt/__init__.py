@@ -108,6 +108,13 @@ def device_info(entry: ConfigEntry):
     )
 
 
+def device_name(info: DeviceInfo) -> str | None:
+    """Name from a DeviceInfo: a dataclass since HA 2026.12, a TypedDict before."""
+    if isinstance(info, dict):
+        return info.get("name")
+    return info.name
+
+
 def get_unique_id(name: str, sensor_type: str | None = None):
     """Generate an unique id."""
     res = re.sub("[^A-Za-z0-9]+", "_", name).lower()

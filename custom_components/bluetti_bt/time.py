@@ -18,7 +18,7 @@ from bluetti_bt_lib import build_device, BluettiDevice
 from bluetti_bt_lib.fields import TimeSlot, TimeSlotField
 
 from .types import FullDeviceConfig
-from . import device_info as dev_info, get_unique_id
+from . import device_info as dev_info, device_name, get_unique_id
 from .const import DATA_COORDINATOR, DATA_LOCK, DOMAIN
 from .coordinator import PollingCoordinator
 from .time_slots import async_write_time_slot, current_slot
@@ -98,7 +98,7 @@ class BluettiTimeSlotTime(CoordinatorEntity, TimeEntity):
         self._attr_device_info = device_info
         self._attr_translation_key = f"{field.name}_{part}"
         self._attr_unique_id = get_unique_id(
-            f"{device_info.get('name')} {field.name}_{part}"
+            f"{device_name(device_info)} {field.name}_{part}"
         )
         self._attr_available = False
 

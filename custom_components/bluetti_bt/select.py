@@ -26,7 +26,7 @@ from bluetti_bt_lib.enums import TimeSlotMode
 from bluetti_bt_lib.fields import SelectField, TimeSlot, TimeSlotField
 
 from .types import FullDeviceConfig, get_category
-from . import device_info as dev_info, get_unique_id
+from . import device_info as dev_info, device_name, get_unique_id
 from .const import DATA_COORDINATOR, DATA_LOCK, DOMAIN
 from .coordinator import PollingCoordinator
 from .utils import mac_loggable, unique_id_logable
@@ -128,7 +128,7 @@ class BluettiSelect(CoordinatorEntity, SelectEntity):
         self.coordinator = coordinator
         self._logger = logger
 
-        e_name = f"{device_info.get('name')} {field.name}"
+        e_name = f"{device_name(device_info)} {field.name}"
         self._bluetti_device = bluetti_device
         self._address = address
         self._use_encryption = use_encryption
