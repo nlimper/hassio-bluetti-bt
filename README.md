@@ -35,7 +35,8 @@ read-only.
 To install this fork, add `https://github.com/nlimper/hassio-bluetti-bt` to HACS as a
 custom repository (category: Integration).
 
-Research notes (protocol, register map, test results) are in [docs/](docs/).
+The [register map of the Elite 200 V2](docs/elite200v2-registers.md) and the
+[local BLE protocol](docs/protocol.md) are described in docs/.
 
 ## Disclaimer
 This integration is provided without any warranty or support by Bluetti. I do not take responsibility for any problems it may cause in all cases. Use it at your own risk.
